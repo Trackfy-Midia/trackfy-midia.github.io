@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo · Portal Captivo Vivaz × Trackfy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mg:    #C4007A;
+  --mg-lt: rgba(196,0,122,.08);
+  --gold:  #F5C100;
+  --teal:  #2fdada;
+  --dk:    #2A2A2A;
+  --bg:    #ECEAE6;
+  --white: #FFFFFF;
+  --border:#D8D4CE;
+  --muted: #888880;
+  --dim:   #55554E;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:'Barlow',sans-serif; background:var(--bg); display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+
+/* ── HEADER ──────────────────────────────────── */
+.hdr {
+  background:#111; height:52px; padding:0 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; border-bottom:1px solid rgba(255,255,255,.06);
+}
+.hdr-brand { display:flex; align-items:center; gap:14px; }
+.hdr-trackfy {
+  font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;
+  color:#fff; display:flex; align-items:center; gap:8px; letter-spacing:.04em;
+}
+.hdr-bars { display:flex; gap:2px; align-items:flex-end; }
+.hdr-bar  { width:3px; background:#E52420; }
+.hdr-bar:nth-child(1){ height:12px; }
+.hdr-bar:nth-child(2){ height:9px; }
+.hdr-sep { color:rgba(255,255,255,.18); font-size:12px; font-weight:300; }
+.hdr-tag {
+  font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.12em;
+  text-transform:uppercase; color:rgba(255,255,255,.35);
+  border:1px solid rgba(255,255,255,.1); padding:4px 12px; border-radius:2px;
+}
+.hdr-pill {
+  font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; background:rgba(47,218,218,.12); color:var(--teal);
+  border:1px solid rgba(47,218,218,.2); padding:4px 12px; border-radius:2px;
+}
+
+/* ── LAYOUT ──────────────────────────────────── */
+.layout {
+  display:grid;
+  grid-template-columns:220px 1fr 300px;
+  flex:1; overflow:hidden; min-height:0;
+}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar {
+  background:#1A1A1A; border-right:1px solid rgba(255,255,255,.06);
+  display:flex; flex-direction:column; overflow-y:auto; padding:28px 0 0;
+}
+.sb-section {
+  font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
+  color:rgba(255,255,255,.25); letter-spacing:.14em; text-transform:uppercase;
+  padding:0 20px 12px;
+}
+.step {
+  display:flex; align-items:center; gap:12px; padding:11px 20px;
+  cursor:pointer; border-left:3px solid transparent;
+  transition:background .12s, border-color .12s;
+}
+.step:hover { background:rgba(255,255,255,.04); }
+.step.active { background:rgba(196,0,122,.08); border-left-color:var(--mg); }
+.step-num {
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
+  width:24px; height:24px; border-radius:6px;
+  background:rgba(255,255,255,.07); color:rgba(255,255,255,.35);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:background .12s, color .12s;
+}
+.step.active .step-num { background:var(--mg); color:#fff; }
+.step-info { min-width:0; }
+.step-title {
+  font-family:'Barlow',sans-serif; font-size:13px; font-weight:600;
+  color:rgba(255,255,255,.45); line-height:1.2;
+  transition:color .12s;
+}
+.step.active .step-title { color:#fff; }
+.step-sub {
+  font-size:11px; color:rgba(255,255,255,.25); margin-top:1px;
+}
+.sb-divider { height:1px; background:rgba(255,255,255,.06); margin:16px 0; }
+.sb-footer {
+  margin-top:auto; padding:20px; border-top:1px solid rgba(255,255,255,.06);
+  font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(255,255,255,.2);
+  line-height:1.7;
+}
+.sb-footer strong { display:block; color:rgba(255,255,255,.35); margin-bottom:4px; letter-spacing:.06em; text-transform:uppercase; }
+
+/* ── CENTER ──────────────────────────────────── */
+.center {
+  display:flex; align-items:center; justify-content:center;
+  padding:32px 20px; overflow:hidden; position:relative;
+}
+
+/* ── DEVICE ──────────────────────────────────── */
+.device {
+  position:relative;
+  width:300px;
+  background:#111;
+  border-radius:46px;
+  padding:14px;
+  box-shadow:0 0 0 2px #222, 0 48px 120px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.04);
+}
+.device-screen {
+  background:#fff; border-radius:34px; height:600px;
+  overflow:hidden; position:relative;
+}
+.device-notch {
+  position:absolute; top:16px; left:50%; transform:translateX(-50%);
+  width:80px; height:24px; background:#111; border-radius:0 0 16px 16px; z-index:100;
+}
+.device-camera {
+  position:absolute; top:4px; left:50%; transform:translateX(-50%);
+  width:10px; height:10px; background:#222; border-radius:50%; z-index:101;
+}
+
+/* ── SCREENS ─────────────────────────────────── */
+.screen { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; transform:translateX(14px); overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.screen::-webkit-scrollbar { display:none; }
+.screen.active { opacity:1; pointer-events:all; transform:translateX(0); }
+
+/* ── NAV ARROWS ──────────────────────────────── */
+.nav-arr {
+  position:absolute; top:50%; transform:translateY(-50%);
+  width:36px; height:36px; border-radius:50%;
+  background:rgba(255,255,255,.92); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.14);
+  font-size:16px; color:#333;
+  transition:background .12s, opacity .12s;
+}
+.nav-arr:disabled { opacity:.25; cursor:default; }
+.nav-arr:not(:disabled):hover { background:#fff; }
+.nav-prev { left:-20px; }
+.nav-next { right:-20px; }
+
+/* ── DOTS ────────────────────────────────────── */
+.dots { display:flex; gap:6px; justify-content:center; margin-top:18px; }
+.dot {
+  width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,.18);
+  cursor:pointer; transition:background .15s, transform .15s;
+}
+.dot.active { background:var(--mg); transform:scale(1.3); }
+
+/* ── RIGHT PANEL ─────────────────────────────── */
+.panel {
+  background:#fff; border-left:1px solid var(--border);
+  display:flex; flex-direction:column; overflow-y:auto; padding:0;
+}
+.panel-step { display:none; flex-direction:column; height:100%; }
+.panel-step.active { display:flex; }
+
+.panel-head {
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.panel-num {
+  font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--mg);
+  margin-bottom:8px;
+}
+.panel-title {
+  font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800;
+  color:#111; line-height:1.1; text-transform:uppercase; letter-spacing:.01em;
+  margin-bottom:8px;
+}
+.panel-sub { font-size:13px; color:var(--dim); line-height:1.65; }
+
+.panel-body { padding:20px 24px; flex:1; display:flex; flex-direction:column; gap:16px; }
+
+.info-card {
+  background:#F7F5F2; border-radius:8px; padding:16px;
+  border-left:3px solid var(--mg);
+}
+.info-card-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--mg);
+  margin-bottom:6px;
+}
+.info-card-text { font-size:13px; color:var(--dim); line-height:1.6; }
+.info-card-text strong { color:#111; }
+
+.info-metric {
+  background:var(--dk); border-radius:8px; padding:16px;
+  display:flex; align-items:center; gap:14px;
+}
+.info-metric-n {
+  font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:900;
+  color:var(--gold); line-height:1; flex-shrink:0;
+}
+.info-metric-l { font-size:12px; color:rgba(255,255,255,.55); line-height:1.5; }
+.info-metric-l strong { display:block; font-size:13px; color:#fff; margin-bottom:2px; }
+
+.panel-footer {
+  padding:16px 24px 24px; border-top:1px solid var(--border); margin-top:auto;
+}
+.panel-nav {
+  display:flex; gap:8px;
+}
+.p-btn {
+  flex:1; padding:11px; border-radius:6px; border:none; cursor:pointer;
+  font-family:'Barlow',sans-serif; font-size:13px; font-weight:700;
+  transition:background .12s;
+}
+.p-btn-prev { background:#F0EDE8; color:#666; }
+.p-btn-prev:hover { background:#E8E4DE; }
+.p-btn-next { background:var(--mg); color:#fff; }
+.p-btn-next:hover { background:#A8006A; }
+.p-btn:disabled { opacity:.3; cursor:default; }
+
+/* ── TELAS (portal captivo) ──────────────────── */
+/* reutilizamos os mesmos estilos inline das telas */
+</style>
+</head>
+<body>
+
+<!-- SVG defs -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="vz-wh" viewBox="0 0 140 29">
+      <path fill="#2fdada" fill-rule="evenodd" d="m.35 10.2 18.7 18.56 9.36-9.28 9.35-9.28L28.41.93l-9.35 9.27L9.7.93z" clip-rule="evenodd"/>
+      <path fill="#fff" fill-rule="evenodd" d="M19.06 10.2h18.7L28.41.93zM9.7 19.48h18.71l-9.35-9.28z" clip-rule="evenodd"/>
+      <path fill="#fff" fill-rule="evenodd" d="M73.18.84a3.75 3.75 0 0 0-3.76 3.73 3.75 3.75 0 0 0 3.76 3.73 3.75 3.75 0 0 0 3.76-3.73A3.75 3.75 0 0 0 73.18.84m-3.17 27.92h6.34V10.22H70zm63.86 10.48v-7.23h1.06v6.3h4.12v.93zM129 33.2l-1.6 3.61h3.22L129 33.2zm2.02 4.54H127l-.67 1.5h-1.1l3.29-7.23h1l3.3 7.23h-1.13zm-7.9 1.5h1.05v-7.23h-1.05zm-1.41-6.64v1.15h-.06a3 3 0 0 0-2.26-.92c-1.69 0-2.83 1.14-2.83 2.8 0 1.65 1.14 2.8 2.83 2.8.94 0 1.73-.32 2.27-.93h.05v1.15a3.7 3.7 0 0 1-2.36.7c-2.3 0-3.85-1.55-3.85-3.72 0-2.18 1.56-3.73 3.85-3.73 1.03 0 1.78.23 2.36.7m-8.74 6.64-4.1-6.17h-.02v6.17h-1v-7.23h1.46l3.9 5.83h.02V32h1.01v7.23zm-7.31-4.11v.92h-3.5v2.27h4.29v.92h-5.34v-7.23h5.34v.93h-4.28v2.19zm-9.72 3.19c1.8 0 2.85-1 2.85-2.7s-1.05-2.68-2.85-2.68h-1.74v5.38zm.05-6.3c2.43 0 3.87 1.34 3.87 3.6 0 2.27-1.44 3.62-3.87 3.62h-2.84v-7.23zm-5.6 7.22h1.05v-7.23h-1.06zm-1.65-6.73v1.12h-.05c-.48-.52-1.3-.8-2.3-.8-1.03 0-1.7.47-1.7 1.2 0 .63.42.9 1.8 1.04 1.95.2 2.65.83 2.65 2.14 0 1.34-1.04 2.14-2.79 2.14a4.5 4.5 0 0 1-2.74-.74v-1.1h.05q.98.91 2.68.92c1.1 0 1.76-.44 1.76-1.2 0-.68-.45-.98-1.87-1.13-1.91-.21-2.58-.79-2.58-2.02 0-1.33 1.06-2.18 2.75-2.18 1 0 1.87.23 2.34.61m-6.93 2.62v.92h-3.49v2.27h4.28v.92h-5.33v-7.23h5.33v.93h-4.28v2.19zm-8.63.43q1.59 0 1.58-1.32 0-1.3-1.58-1.3h-2.1v2.62zm-3.16 3.68v-7.23h3.2q2.59.01 2.6 2.23 0 1.8-1.68 2.16l1.9 2.84H74.8l-1.76-2.75h-1.96v2.75zm52.45-10.48v-5.03l8.36-8.16h-7.76v-5.35h15.8v5.03l-8.36 8.17h8.55v5.34zm-36.36 0-6.9-18.54h6.78l3.32 11.2h.08l3.33-11.2h6.53l-6.89 18.54zm27.36-9.27c0-2.43-1.47-4.08-3.65-4.08s-3.64 1.65-3.64 4.08 1.47 4.09 3.64 4.09c2.18 0 3.65-1.65 3.65-4.09m.95 9.27-.24-2.24h-.08c-1.07 1.7-2.9 2.63-5.35 2.63-5.18 0-8.98-4.08-8.98-9.66s3.8-9.66 8.98-9.66c2.46 0 4.28.94 5.35 2.63h.08l.24-2.24h5.22v18.54zm-60.4 0-6.9-18.54h6.78l3.32 11.2h.08l3.33-11.2h6.53l-6.89 18.54z" clip-rule="evenodd"/>
+    </symbol>
+    <symbol id="vz-col" viewBox="0 0 140 29">
+      <path fill="#2fdada" fill-rule="evenodd" d="m.35 10.2 18.7 18.56 9.36-9.28 9.35-9.28L28.41.93l-9.35 9.27L9.7.93z" clip-rule="evenodd"/>
+      <path fill="#fff" fill-rule="evenodd" d="M19.06 10.2h18.7L28.41.93zM9.7 19.48h18.71l-9.35-9.28z" clip-rule="evenodd"/>
+      <path fill="#2A2A2A" fill-rule="evenodd" d="M73.18.84a3.75 3.75 0 0 0-3.76 3.73 3.75 3.75 0 0 0 3.76 3.73 3.75 3.75 0 0 0 3.76-3.73A3.75 3.75 0 0 0 73.18.84m-3.17 27.92h6.34V10.22H70zm63.86 10.48v-7.23h1.06v6.3h4.12v.93zM129 33.2l-1.6 3.61h3.22L129 33.2zm2.02 4.54H127l-.67 1.5h-1.1l3.29-7.23h1l3.3 7.23h-1.13zm-7.9 1.5h1.05v-7.23h-1.05zm-1.41-6.64v1.15h-.06a3 3 0 0 0-2.26-.92c-1.69 0-2.83 1.14-2.83 2.8 0 1.65 1.14 2.8 2.83 2.8.94 0 1.73-.32 2.27-.93h.05v1.15a3.7 3.7 0 0 1-2.36.7c-2.3 0-3.85-1.55-3.85-3.72 0-2.18 1.56-3.73 3.85-3.73 1.03 0 1.78.23 2.36.7m-8.74 6.64-4.1-6.17h-.02v6.17h-1v-7.23h1.46l3.9 5.83h.02V32h1.01v7.23zm-7.31-4.11v.92h-3.5v2.27h4.29v.92h-5.34v-7.23h5.34v.93h-4.28v2.19zm-9.72 3.19c1.8 0 2.85-1 2.85-2.7s-1.05-2.68-2.85-2.68h-1.74v5.38zm.05-6.3c2.43 0 3.87 1.34 3.87 3.6 0 2.27-1.44 3.62-3.87 3.62h-2.84v-7.23zm-5.6 7.22h1.05v-7.23h-1.06zm-1.65-6.73v1.12h-.05c-.48-.52-1.3-.8-2.3-.8-1.03 0-1.7.47-1.7 1.2 0 .63.42.9 1.8 1.04 1.95.2 2.65.83 2.65 2.14 0 1.34-1.04 2.14-2.79 2.14a4.5 4.5 0 0 1-2.74-.74v-1.1h.05q.98.91 2.68.92c1.1 0 1.76-.44 1.76-1.2 0-.68-.45-.98-1.87-1.13-1.91-.21-2.58-.79-2.58-2.02 0-1.33 1.06-2.18 2.75-2.18 1 0 1.87.23 2.34.61m-6.93 2.62v.92h-3.49v2.27h4.28v.92h-5.33v-7.23h5.33v.93h-4.28v2.19zm-8.63.43q1.59 0 1.58-1.32 0-1.3-1.58-1.3h-2.1v2.62zm-3.16 3.68v-7.23h3.2q2.59.01 2.6 2.23 0 1.8-1.68 2.16l1.9 2.84H74.8l-1.76-2.75h-1.96v2.75zm52.45-10.48v-5.03l8.36-8.16h-7.76v-5.35h15.8v5.03l-8.36 8.17h8.55v5.34zm-36.36 0-6.9-18.54h6.78l3.32 11.2h.08l3.33-11.2h6.53l-6.89 18.54zm27.36-9.27c0-2.43-1.47-4.08-3.65-4.08s-3.64 1.65-3.64 4.08 1.47 4.09 3.64 4.09c2.18 0 3.65-1.65 3.65-4.09m.95 9.27-.24-2.24h-.08c-1.07 1.7-2.9 2.63-5.35 2.63-5.18 0-8.98-4.08-8.98-9.66s3.8-9.66 8.98-9.66c2.46 0 4.28.94 5.35 2.63h.08l.24-2.24h5.22v18.54zm-60.4 0-6.9-18.54h6.78l3.32 11.2h.08l3.33-11.2h6.53l-6.89 18.54z" clip-rule="evenodd"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-trackfy">
+      <div class="hdr-bars"><div class="hdr-bar"></div><div class="hdr-bar"></div></div>
+      TRACKFY
+    </div>
+    <span class="hdr-sep">×</span>
+    <svg width="62" height="13" aria-label="Vivaz"><use href="#vz-wh"/></svg>
+    <span class="hdr-tag">Demo · Portal Captivo</span>
+  </div>
+  <div class="hdr-pill">L3 Vermelha · MCMV Faixas 2–4</div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">Jornada do usuário</div>
+
+    <div class="step active" onclick="goTo(0)">
+      <div class="step-num">01</div>
+      <div class="step-info">
+        <div class="step-title">Portal de entrada</div>
+        <div class="step-sub">Wi-Fi gratuito</div>
+      </div>
+    </div>
+    <div class="step" onclick="goTo(1)">
+      <div class="step-num">02</div>
+      <div class="step-info">
+        <div class="step-title">Formulário</div>
+        <div class="step-sub">Formulário MCMV</div>
+      </div>
+    </div>
+    <div class="step" onclick="goTo(2)">
+      <div class="step-num">03</div>
+      <div class="step-info">
+        <div class="step-title">Criativo Vivaz</div>
+        <div class="step-sub">Publicidade</div>
+      </div>
+    </div>
+    <div class="step" onclick="goTo(3)">
+      <div class="step-num">04</div>
+      <div class="step-info">
+        <div class="step-title">Acesso liberado</div>
+        <div class="step-sub">Lead entregue ao CRM</div>
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-footer">
+      <strong>Trackfy × Vivaz</strong>
+      Proposta comercial<br>
+      L3 Vermelha · 2026
+    </div>
+  </aside>
+
+  <!-- CENTER (device) -->
+  <main class="center">
+    <div style="position:relative;">
+      <button class="nav-arr nav-prev" id="d-prev" onclick="goTo(cur-1)" disabled>&#8592;</button>
+
+      <div class="device">
+        <div class="device-notch">
+          <div class="device-camera"></div>
+        </div>
+        <div class="device-screen">
+
+          <!-- SCREEN 0: Splash / Portal de entrada -->
+          <div class="screen active" id="sc0">
+            <div style="background:#2A2A2A;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;position:relative;">
+              <div style="position:absolute;top:0;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0;">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.45);">09:41</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.45);">WiFi ▌▌▌</span>
+              </div>
+              <div style="margin-bottom:22px;margin-top:12px;">
+                <svg width="90" height="26" aria-label="Vivaz"><use href="#vz-wh"/></svg>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;color:rgba(47,218,218,.8);letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;">Wi-Fi Gratuito · L3 Vermelha</div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;color:#fff;line-height:1.15;margin-bottom:12px;text-transform:uppercase;letter-spacing:.02em;">Conecte-se.<br>É grátis e rápido.</div>
+              <div style="font-family:'Barlow',sans-serif;font-size:12px;color:rgba(255,255,255,.45);margin-bottom:32px;">Benefício exclusivo no metrô L3 Vermelha.</div>
+              <button onclick="goTo(1)" style="background:#F5C100;color:#1A1A1A;border:none;border-radius:6px;padding:14px 32px;font-family:'Barlow',sans-serif;font-size:14px;font-weight:800;cursor:pointer;width:100%;max-width:220px;letter-spacing:.01em;">Acessar Wi-Fi</button>
+              <div style="position:absolute;bottom:18px;font-family:'Barlow',sans-serif;font-size:10px;color:rgba(255,255,255,.22);">Acesso seguro e gratuito · powered by Trackfy</div>
+            </div>
+          </div>
+
+          <!-- SCREEN 1: Formulário de qualificação -->
+          <div class="screen" id="sc1">
+            <div style="background:#fff;min-height:100%;display:flex;flex-direction:column;">
+              <div style="background:#2A2A2A;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <svg width="60" height="17" aria-label="Vivaz"><use href="#vz-wh"/></svg>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.45);margin-left:auto;">Cadastro seguro</div>
+              </div>
+              <div style="padding:18px 16px;flex:1;overflow-y:auto;">
+                <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:#111;margin-bottom:16px;text-transform:uppercase;letter-spacing:.02em;">Complete seu cadastro</div>
+                <div style="margin-bottom:12px;">
+                  <div style="font-size:10px;font-weight:600;color:#666;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;">Nome completo *</div>
+                  <div style="border:1px solid #D8D4CE;border-radius:4px;padding:9px 12px;font-size:13px;color:#888;">João da Silva</div>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <div style="font-size:10px;font-weight:600;color:#666;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;">WhatsApp (com DDD) *</div>
+                  <div style="border:1px solid #D8D4CE;border-radius:4px;padding:9px 12px;font-size:13px;color:#888;">(11) 9 8765-4321</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <div style="width:10px;height:2px;background:#C4007A;"></div>
+                  <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#C4007A;">Qualificação</span>
+                  <div style="flex:1;height:1px;background:#D8D4CE;"></div>
+                </div>
+                <div style="font-size:13px;font-weight:500;color:#111;margin-bottom:10px;">Renda mensal familiar</div>
+                <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;">
+                  <div style="border:1px solid #D8D4CE;border-radius:4px;padding:10px 12px;font-size:12px;color:#888;">Faixa 2 · R$2.000 – R$3.500</div>
+                  <div style="border:2px solid #C4007A;border-radius:4px;padding:10px 12px;font-size:12px;font-weight:700;color:#C4007A;background:rgba(196,0,122,.06);">Faixa 3 · R$3.500 – R$6.500 ✓</div>
+                  <div style="border:1px solid #D8D4CE;border-radius:4px;padding:10px 12px;font-size:12px;color:#888;">Faixa 4 · R$6.500 – R$8.000</div>
+                </div>
+                <div style="font-size:13px;font-weight:500;color:#111;margin-bottom:10px;">Pretende comprar em 12 meses?</div>
+                <div style="display:flex;gap:7px;margin-bottom:16px;">
+                  <div style="flex:1;border:2px solid #C4007A;border-radius:4px;padding:10px;font-size:12px;font-weight:700;color:#C4007A;text-align:center;background:rgba(196,0,122,.06);">Sim ✓</div>
+                  <div style="flex:1;border:1px solid #D8D4CE;border-radius:4px;padding:10px;font-size:12px;color:#888;text-align:center;">Não</div>
+                </div>
+                <button onclick="goTo(2)" style="background:#C4007A;color:#fff;border:none;border-radius:4px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-bottom:10px;">Enviar e conectar</button>
+                <div style="text-align:center;font-size:10px;color:#aaa;">powered by Trackfy</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCREEN 2: Criativo publicitário -->
+          <div class="screen" id="sc2">
+            <div style="height:100%;display:flex;flex-direction:column;">
+              <div style="background:#2A2A2A;flex:0 0 62%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;">
+                <div style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:3px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#fff;letter-spacing:.06em;">VIVAZ · PUBLICIDADE</span></div>
+                <div style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:3px;"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#fff;">0:15</span></div>
+                <svg width="90" height="26" aria-label="Vivaz" style="margin-bottom:22px;"><use href="#vz-wh"/></svg>
+                <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#fff;text-transform:uppercase;text-align:center;line-height:1.1;margin-bottom:22px;letter-spacing:.02em;">Seu apartamento<br>próprio na<br>Zona Leste.</div>
+                <div style="width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                  <div style="width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:20px solid #fff;margin-left:5px;"></div>
+                </div>
+              </div>
+              <div style="flex:1;background:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px;">Vivaz Cyrela · MCMV Faixas 2–4</div>
+                  <div style="font-size:12px;color:#888;line-height:1.5;">Subsídio de até R$55 mil. Parcelas que cabem no orçamento.</div>
+                </div>
+                <div>
+                  <div style="background:#F5C100;border-radius:4px;padding:12px;text-align:center;margin-bottom:10px;cursor:pointer;">
+                    <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:#1A1A1A;">Quero saber mais</div>
+                  </div>
+                  <div style="text-align:center;font-size:11px;color:#888;margin-bottom:4px;">Seu acesso à internet será liberado em instantes.</div>
+                  <button onclick="goTo(3)" style="background:transparent;border:none;color:#999;font-size:11px;cursor:pointer;width:100%;padding:6px 0;text-decoration:underline;">Pular →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: Acesso liberado -->
+          <div class="screen" id="sc3">
+            <div style="background:#fff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center;gap:16px;">
+              <div style="width:62px;height:62px;border-radius:50%;background:#C4007A;display:flex;align-items:center;justify-content:center;">
+                <svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M9 18L15 24L27 12" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:#111;text-transform:uppercase;margin-bottom:8px;letter-spacing:.02em;">Acesso liberado!</div>
+                <div style="font-size:12px;color:#666;line-height:1.7;">Seu Wi-Fi está ativo. Aproveite o acesso gratuito na L3 Vermelha.</div>
+              </div>
+              <div style="margin-top:8px;">
+                <svg width="78" height="23" aria-label="Vivaz"><use href="#vz-col"/></svg>
+              </div>
+              <div style="margin-top:4px;background:#F7F5F2;border-radius:6px;padding:12px 16px;width:100%;">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#C4007A;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Lead entregue</div>
+                <div style="font-size:11px;color:#555;line-height:1.5;">Nome · WhatsApp · Faixa 3 MCMV · Sim, 12 meses</div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /device-screen -->
+      </div><!-- /device -->
+
+      <button class="nav-arr nav-next" id="d-next" onclick="goTo(cur+1)">&#8594;</button>
+    </div>
+
+    <!-- dots -->
+    <div class="dots" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);">
+      <div class="dot active" onclick="goTo(0)"></div>
+      <div class="dot" onclick="goTo(1)"></div>
+      <div class="dot" onclick="goTo(2)"></div>
+      <div class="dot" onclick="goTo(3)"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="panel">
+
+    <!-- Panel 0: Portal de entrada -->
+    <div class="panel-step active" id="ps0">
+      <div class="panel-head">
+        <div class="panel-num">Passo 01 de 04</div>
+        <div class="panel-title">Portal de entrada</div>
+        <div class="panel-sub">O usuário conecta ao Wi-Fi gratuito da L3 Vermelha e é direcionado ao portal captivo com identidade Vivaz.</div>
+      </div>
+      <div class="panel-body">
+        <div class="info-card">
+          <div class="info-card-label">Como funciona</div>
+          <div class="info-card-text">O momento da conexão Wi-Fi é o ponto de captura. O usuário vê a tela <strong>antes</strong> de acessar a internet — máxima atenção garantida.</div>
+        </div>
+        <div class="info-metric">
+          <div class="info-metric-n">R$15</div>
+          <div class="info-metric-l"><strong>CPL fixo</strong>Custo por lead captado, independente do volume</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Estações cobertas</div>
+          <div class="info-card-text"><strong>Bresser-Mooca · Belém · Penha</strong> — L3 Vermelha, zona leste de São Paulo. Perfil majoritariamente MCMV.</div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-nav">
+          <button class="p-btn p-btn-prev" disabled>← Anterior</button>
+          <button class="p-btn p-btn-next" onclick="goTo(1)">Próximo →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 1: Qualificação -->
+    <div class="panel-step" id="ps1">
+      <div class="panel-head">
+        <div class="panel-num">Passo 02 de 04</div>
+        <div class="panel-title">Formulário</div>
+        <div class="panel-sub">Antes de liberar o acesso, o usuário preenche um cadastro com dados de renda e intenção de compra.</div>
+      </div>
+      <div class="panel-body">
+        <div class="info-card">
+          <div class="info-card-label">Dados coletados</div>
+          <div class="info-card-text">Nome, WhatsApp, <strong>faixa de renda familiar</strong> e intenção de compra — entrada para o processo de triagem e nutrição no CRM.</div>
+        </div>
+        <div class="info-metric">
+          <div class="info-metric-n">3</div>
+          <div class="info-metric-l"><strong>Campos coletados</strong>Nome · WhatsApp · Renda + intenção</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Entrega</div>
+          <div class="info-card-text">Contato enviado via <strong>webhook</strong> ao CRM com identificação de origem por criativo. Zero trabalho manual.</div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-nav">
+          <button class="p-btn p-btn-prev" onclick="goTo(0)">← Anterior</button>
+          <button class="p-btn p-btn-next" onclick="goTo(2)">Próximo →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Criativo -->
+    <div class="panel-step" id="ps2">
+      <div class="panel-head">
+        <div class="panel-num">Passo 03 de 04</div>
+        <div class="panel-title">Criativo Vivaz</div>
+        <div class="panel-sub">Após o cadastro, o usuário vê um criativo Vivaz antes de acessar a internet.</div>
+      </div>
+      <div class="panel-body">
+        <div class="info-card">
+          <div class="info-card-label">Formato</div>
+          <div class="info-card-text">Vídeo ou imagem de até 15 segundos com <strong>chamada para o empreendimento</strong>. CTA "Quero saber mais" redireciona ao site Vivaz.</div>
+        </div>
+        <div class="info-metric">
+          <div class="info-metric-n">15s</div>
+          <div class="info-metric-l"><strong>Duração máxima</strong>Vídeo ou imagem animada em fullscreen</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Rastreamento</div>
+          <div class="info-card-text">Cada criativo tem <strong>origem identificada</strong> no lead. O time comercial sabe qual gancho gerou o contato.</div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-nav">
+          <button class="p-btn p-btn-prev" onclick="goTo(1)">← Anterior</button>
+          <button class="p-btn p-btn-next" onclick="goTo(3)">Próximo →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Acesso liberado -->
+    <div class="panel-step" id="ps3">
+      <div class="panel-head">
+        <div class="panel-num">Passo 04 de 04</div>
+        <div class="panel-title">Acesso liberado</div>
+        <div class="panel-sub">O Wi-Fi é liberado imediatamente. O contato já foi entregue ao CRM com os dados declarados no formulário.</div>
+      </div>
+      <div class="panel-body">
+        <div class="info-card">
+          <div class="info-card-label">O que chega ao CRM</div>
+          <div class="info-card-text"><strong>Nome · WhatsApp · Faixa de renda · Intenção de compra · Estação de origem · Criativo visualizado</strong>. O time prioriza por prazo e faixa.</div>
+        </div>
+        <div class="info-metric">
+          <div class="info-metric-n">0</div>
+          <div class="info-metric-l"><strong>Trabalho manual</strong>Captura e entrega são automáticas</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Ativação</div>
+          <div class="info-card-text">Campanha ativa em até <strong>30 dias</strong> após aprovação dos criativos e configuração da integração com o CRM Vivaz.</div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-nav">
+          <button class="p-btn p-btn-prev" onclick="goTo(2)">← Anterior</button>
+          <button class="p-btn p-btn-next" disabled>Concluído ✓</button>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</div><!-- /layout -->
+
+<script>
+var cur = 0;
+var total = 4;
+
+function goTo(i) {
+  if (i < 0 || i >= total) return;
+  // screens
+  document.querySelectorAll('.screen').forEach(function(el,idx){ el.classList.toggle('active', idx===i); });
+  // sidebar steps
+  document.querySelectorAll('.step').forEach(function(el,idx){ el.classList.toggle('active', idx===i); });
+  // dots
+  document.querySelectorAll('.dot').forEach(function(el,idx){ el.classList.toggle('active', idx===i); });
+  // panel steps
+  document.querySelectorAll('.panel-step').forEach(function(el,idx){ el.classList.toggle('active', idx===i); });
+  // arrows
+  document.getElementById('d-prev').disabled = (i === 0);
+  document.getElementById('d-next').disabled = (i === total-1);
+  cur = i;
+}
+</script>
+</body>
+</html>
